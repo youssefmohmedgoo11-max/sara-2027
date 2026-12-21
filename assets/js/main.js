@@ -123,6 +123,40 @@
     update();
   }
 
+
+  /* ---------------------------------------------------------
+     2.b) مؤشر الفصل الحالي
+     --------------------------------------------------------- */
+  function initChapter() {
+    var pill = document.getElementById("chapter");
+    var nameEl = document.getElementById("chapterName");
+    var intro = document.getElementById("intro");
+    if (!pill || !nameEl) return;
+
+    var list = Array.prototype.slice.call(document.querySelectorAll("main .section[data-chapter]"));
+
+    function update() {
+      if (intro) {
+        var introBottom = intro.offsetTop + intro.offsetHeight * 0.6;
+        if (window.scrollY > introBottom) pill.classList.add("is-shown");
+        else pill.classList.remove("is-shown");
+      }
+      var probe = window.scrollY + window.innerHeight * 0.32;
+      var current = null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].offsetTop <= probe) current = list[i];
+      }
+      if (current) {
+        var name = current.getAttribute("data-chapter") || "";
+        if (nameEl.textContent !== name) nameEl.textContent = name;
+      }
+    }
+
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  }
+
   function sections() {
     return Array.prototype.slice.call(document.querySelectorAll("main .section"));
   }
@@ -161,6 +195,19 @@
       }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     }
     Array.prototype.forEach.call(items, function (el) { revealObserver.observe(el); });
+    sweepReveals();
+  }
+
+  /* شبكة أمان: أي عنصر بقى داخل الشاشة يظهر فورًا */
+  function sweepReveals() {
+    if (reduceMotion) return;
+    var nodes = document.querySelectorAll(".reveal:not(.is-visible)");
+    if (!nodes.length) return;
+    var limit = window.innerHeight * 0.96;
+    Array.prototype.forEach.call(nodes, function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < limit) el.classList.add("is-visible");
+    });
   }
 
   /* ---------------------------------------------------------
@@ -209,6 +256,27 @@
       '</span>' +
       '<span class="slot__label">مكان صورة</span>';
     return ph;
+  }
+
+
+  /* ---------------------------------------------------------
+     4.b) ظهور متتابع للعناصر داخل كل مجموعة
+     --------------------------------------------------------- */
+  function staggerReveals() {
+    var groups = [
+      { sel: "#timeline", step: 110, addReveal: false },
+      { sel: "#memoryGrid", step: 90, addReveal: false },
+      { sel: ".letter__body", step: 150, addReveal: true },
+      { sel: ".prose", step: 130, addReveal: true }
+    ];
+    groups.forEach(function (g) {
+      var host = document.querySelector(g.sel);
+      if (!host) return;
+      Array.prototype.forEach.call(host.children, function (child, i) {
+        if (g.addReveal && !child.classList.contains("reveal")) child.classList.add("reveal");
+        child.style.setProperty("--d", (i * g.step) + "ms");
+      });
+    });
   }
 
   function buildTimeline() {
@@ -339,6 +407,7 @@
     if (!btn) return;
 
     var label = btn.querySelector(".music-btn__label");
+    var state = document.getElementById("musicState");
     var audio = new Audio();
     audio.preload = "none";
     audio.loop = true;
@@ -349,9 +418,14 @@
       if (hint) hint.hidden = false;
     }
 
+    function setState(text) {
+      if (state) state.textContent = text;
+    }
+
     audio.addEventListener("error", function () {
       broken = true;
       showHint();
+      setState("الموسيقى مش متاحة لحد ما يتم إضافة ملف theme.mp3");
     });
 
     btn.addEventListener("click", function () {
@@ -360,6 +434,7 @@
         btn.setAttribute("aria-pressed", "false");
         btn.setAttribute("aria-label", "تشغيل الموسيقى");
         if (label) label.textContent = "موسيقى";
+        setState("الموسيقى متوقفة");
         return;
       }
       var promise = audio.play();
@@ -369,6 +444,7 @@
           btn.setAttribute("aria-label", "إيقاف الموسيقى");
           if (label) label.textContent = "إيقاف";
           if (hint) hint.hidden = true;
+          setState("الموسيقى شغالة");
         }).catch(function () {
           broken = true;
           showHint();
@@ -380,6 +456,7 @@
       btn.setAttribute("aria-pressed", "false");
       btn.setAttribute("aria-label", "تشغيل الموسيقى");
       if (label) label.textContent = "موسيقى";
+      if (!broken) setState("الموسيقى متوقفة");
     });
   }
 
@@ -461,9 +538,11 @@
   function boot() {
     buildTimeline();
     buildCards();
+    staggerReveals();
     initLightbox();
     initStars();
     initProgress();
+    initChapter();
     initMusic();
     initOpenLetter();
     initTypewriter();
@@ -471,6 +550,16 @@
 
     var backBtn = document.getElementById("backBtn");
     if (backBtn) backBtn.addEventListener("click", goToPrevSection);
+
+    var sweepTick = false;
+    window.addEventListener("scroll", function () {
+      if (sweepTick) return;
+      sweepTick = true;
+      window.requestAnimationFrame(function () {
+        sweepTick = false;
+        sweepReveals();
+      });
+    }, { passive: true });
 
     window.addEventListener("load", observeReveal);
   }
