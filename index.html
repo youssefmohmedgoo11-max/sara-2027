@@ -31,7 +31,7 @@
 <!-- شريط التقدم -->
 <div class="progress" aria-hidden="true"><span id="progressBar" class="progress__bar"></span></div>
 
-<!-- خلفية النجوم + الهلال + الإضاءة الناعمة -->
+<!-- خلفية النجوم + الإضاءة الناعمة -->
 <canvas id="stars" class="stars" aria-hidden="true"></canvas>
 <div class="sky-glow" aria-hidden="true"></div>
 
@@ -58,30 +58,26 @@
   <!-- ============ 1) البداية ============ -->
   <section id="intro" class="section section--intro" data-section="1" data-chapter="البداية">
     <div class="crescent" aria-hidden="true"></div>
-    <div class="intro__inner">
-      <p class="eyebrow">هدية السنة الجديدة 2027</p>
-      <h1 class="display">إلى سارة...</h1>
-      <p class="subtitle">حكاية لسه جوايا.</p>
-      <span class="hairline" aria-hidden="true"></span>
-      <!-- عدّل من هنا: نص البداية -->
-      <p class="lead">
-        مش عارف إذا كان الوقت مناسب للكلام ده ولا لأ، بس فيه حاجات حلوة جوانا بتستاهل نعبّر عنها.
-      </p>
-      <button id="openLetter" class="btn btn--gold" type="button">
-        <span>افتحي رسالتي ♡</span>
-      </button>
-      <p class="scroll-cue" aria-hidden="true"><span></span></p>
+    <div class="intro__stage">
+      <div class="intro__inner">
+        <p class="eyebrow">هدية السنة الجديدة 2027</p>
+        <h1 class="display">إلى سارة...</h1>
+        <p class="subtitle">حكاية لسه جوايا 🤍</p>
+        <span class="hairline" aria-hidden="true"></span>
+        <button id="openLetter" class="btn btn--gold" type="button">
+          <span>افتحي رسالتي ♡</span>
+        </button>
+        <p class="scroll-cue" aria-hidden="true"><span></span></p>
+      </div>
     </div>
+    <!-- رسالة البداية — النص في assets/data/messages.js -->
+    <div class="wrap wrap--narrow intro__message" data-message="intro"></div>
   </section>
 
   <!-- ============ 2) حكايتنا ============ -->
   <section id="story" class="section" data-section="2" data-chapter="حكايتنا">
     <div class="wrap">
-      <header class="section__head reveal">
-        <p class="eyebrow">حكايتنا</p>
-        <h2 class="title">فاكرة البداية؟</h2>
-        <span class="hairline" aria-hidden="true"></span>
-      </header>
+      <div class="message" data-message="story"></div>
       <!-- الخط الزمني بيتولّد من assets/data/content.js -->
       <div id="timeline" class="timeline" aria-label="خط زمني للذكريات"></div>
     </div>
@@ -90,12 +86,7 @@
   <!-- ============ 3) تفاصيل صغيرة ============ -->
   <section id="details" class="section section--alt" data-section="3" data-chapter="تفاصيل صغيرة">
     <div class="wrap">
-      <header class="section__head reveal">
-        <p class="eyebrow">تفاصيل صغيرة</p>
-        <!-- عدّل من هنا: عنوان القسم -->
-        <h2 class="title">يمكن تفاصيل بسيطة، بس عمرها ما كانت بسيطة بالنسبالي.</h2>
-        <span class="hairline" aria-hidden="true"></span>
-      </header>
+      <div class="message" data-message="details"></div>
       <!-- البطاقات بتتولّد من assets/data/content.js -->
       <div class="album">
         <div id="memoryGrid" class="cards" aria-label="ألبوم الذكريات"></div>
@@ -103,7 +94,7 @@
     </div>
   </section>
 
-  <!-- ============ 4) كلام من القلب ============ -->
+  <!-- ============ 4) كلام كان نفسي أقوله ============ -->
   <section id="heart" class="section" data-section="4" data-chapter="كلام من القلب">
     <div class="wrap wrap--narrow">
       <article class="letter reveal">
@@ -112,49 +103,35 @@
             <path d="M12 19.6s-7.3-4.5-7.3-9.2a4 4 0 0 1 7.3-2.4 4 4 0 0 1 7.3 2.4c0 4.7-7.3 9.2-7.3 9.2z"></path>
           </svg>
         </p>
-        <h2 class="title title--letter">كلام من القلب</h2>
-        <!-- عدّل من هنا: الرسالة -->
-        <div class="letter__body">
-          <p>سارة، أنا مش عارف أبدأ كلامي منين، ولا حتى عارف إذا كنتِ متوقعة تشوفي حاجة زي دي.</p>
-          <p>بس الحقيقة إنك كنتِ جزء مهم من حياتي، وإن فيه حاجات كتير بينا مهما عدى عليها وقت، لسه فاكرها وبفتكرها بابتسامة.</p>
-          <p>مش هقول إن كل حاجة كانت مثالية، ولا إننا معملناش أخطاء، بس أنا عمري ما اعتبرت اللي كان بينا حاجة عادية.</p>
-          <p>يمكن مش بنتكلم دلوقتي، ويمكن كل واحد فينا بقى في طريق مختلف، بس ده مش معناه إن كل المشاعر الحلوة اختفت.</p>
-          <p>أنا لسه بحبك، ولسه ليكي مكانة عندي، ومش شايف إن الاعتراف بده يقلل مني أو يفرض عليكي أي حاجة.</p>
-        </div>
+        <div class="message message--letter" data-message="heart" data-variant="letter"></div>
         <span class="letter__sign">يوسف</span>
       </article>
     </div>
   </section>
 
-  <!-- ============ 5) بداية جديدة ============ -->
-  <section id="newbeginning" class="section section--alt" data-section="5" data-chapter="بداية جديدة">
+  <!-- ============ 5) لو جت فرصة تانية ============ -->
+  <section id="chance" class="section section--alt" data-section="5" data-chapter="فرصة تانية">
     <div class="wrap wrap--narrow">
-      <header class="section__head reveal">
-        <p class="eyebrow">بداية جديدة</p>
-        <!-- عدّل من هنا: العنوان -->
-        <h2 class="title">مش لازم نرجع للماضي، ممكن نبدأ من جديد.</h2>
-        <span class="hairline" aria-hidden="true"></span>
-      </header>
-      <!-- عدّل من هنا: النص -->
-      <div class="prose reveal">
-        <p>أنا مش بطلب منك نرجع للماضي، ولا عايز نكرر نفس الحكاية بنفس تفاصيلها.</p>
-        <p>بس لو في يوم جت فرصة إننا نبدأ من جديد، أتمنى نكون اتعلمنا من كل اللي فات، ونعرف نعمل حاجة أحلى.</p>
-        <p>مش عايز أحطك قدام اختيار، ولا مستني منك وعد أو رد.</p>
-        <p>كل اللي أتمناه إنك تكوني بخير، وإن السنة الجديدة تكون حنينة عليكي، وتحققي فيها كل اللي نفسك فيه.</p>
+      <div class="message" data-message="chance"></div>
+    </div>
+  </section>
+
+  <!-- ============ 6) سنة جديدة ============ -->
+  <section id="newyear" class="section" data-section="6" data-chapter="سنة جديدة">
+    <div class="wrap wrap--narrow">
+      <div class="greeting">
+        <div class="message message--greeting" data-message="newyear" data-variant="greeting"></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 6) النهاية ============ -->
-  <section id="ending" class="section section--ending" data-section="6" data-chapter="النهاية">
+  <!-- ============ 7) النهاية ============ -->
+  <section id="ending" class="section section--ending" data-section="7" data-chapter="النهاية">
     <div class="horizon" aria-hidden="true"></div>
     <div class="wrap wrap--narrow ending__inner">
-      <h2 class="title title--ending" data-typewriter>يمكن لسه فيه حكاية...</h2>
-      <p class="ending__line reveal">
-        مش كل الأبواب لازم تتفتح دلوقتي، بس فيه أبواب بنفضل نتمنى إنها متتقفلش للأبد.
-      </p>
-      <p class="ending__wish" data-typewriter>كل سنة وإنتِ طيبة يا سارة 🤍</p>
-      <p class="signature">من يوسف.</p>
+      <div class="message message--ending" data-message="ending" data-variant="ending"></div>
+      <p class="ending__wish" data-msg-wish></p>
+      <p class="signature" data-msg-sign></p>
     </div>
   </section>
 
@@ -174,6 +151,7 @@
 <div id="curtain" class="curtain" aria-hidden="true"></div>
 
 <!-- ملفات المشروع -->
+<script src="assets/data/messages.js" defer></script>
 <script src="assets/data/content.js" defer></script>
 <script src="assets/js/main.js" defer></script>
 </body>

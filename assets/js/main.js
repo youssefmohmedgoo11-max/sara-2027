@@ -112,7 +112,8 @@
       if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
 
       if (backBtn && intro) {
-        var introBottom = intro.offsetTop + intro.offsetHeight * 0.55;
+        var stageEl = intro.querySelector(".intro__stage");
+        var introBottom = intro.offsetTop + (stageEl ? stageEl.offsetHeight * 0.55 : intro.offsetHeight * 0.4);
         if (window.scrollY > introBottom) backBtn.classList.add("is-shown");
         else backBtn.classList.remove("is-shown");
       }
@@ -137,7 +138,8 @@
 
     function update() {
       if (intro) {
-        var introBottom = intro.offsetTop + intro.offsetHeight * 0.6;
+        var stage = intro.querySelector(".intro__stage");
+        var introBottom = intro.offsetTop + (stage ? stage.offsetHeight * 0.65 : intro.offsetHeight * 0.4);
         if (window.scrollY > introBottom) pill.classList.add("is-shown");
         else pill.classList.remove("is-shown");
       }
@@ -171,6 +173,66 @@
     }
     var target = list[Math.max(0, current - 1)];
     if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+
+
+  /* ---------------------------------------------------------
+     3.b) بناء الرسائل من assets/data/messages.js
+     --------------------------------------------------------- */
+  function renderMessages() {
+    var data = (window.SITE_MESSAGES && typeof window.SITE_MESSAGES === "object") ? window.SITE_MESSAGES : {};
+    var hosts = document.querySelectorAll("[data-message]");
+
+    Array.prototype.forEach.call(hosts, function (host) {
+      var key = host.getAttribute("data-message");
+      var m = data[key];
+      if (!m) return;
+      var variant = host.getAttribute("data-variant") || "";
+      host.textContent = "";
+
+      if (m.eyebrow) {
+        var eb = document.createElement("p");
+        eb.className = "eyebrow";
+        eb.textContent = m.eyebrow;
+        host.appendChild(eb);
+      }
+
+      if (m.title) {
+        var h = document.createElement("h2");
+        h.className = "title" + (variant === "letter" ? " title--letter" : (variant === "ending" ? " title--ending" : ""));
+        h.textContent = m.title;
+        host.appendChild(h);
+      }
+
+      if (variant !== "ending") {
+        var hl = document.createElement("span");
+        hl.className = "hairline";
+        hl.setAttribute("aria-hidden", "true");
+        host.appendChild(hl);
+      }
+
+      var body = document.createElement("div");
+      body.className = "msg";
+      (m.paragraphs || []).forEach(function (text) {
+        var p = document.createElement("p");
+        p.className = "msg__p reveal";
+        p.textContent = text;
+        body.appendChild(p);
+      });
+      host.appendChild(body);
+    });
+
+    if (data.ending) {
+      var wishEl = document.querySelector("[data-msg-wish]");
+      var signEl = document.querySelector("[data-msg-sign]");
+      if (wishEl && data.ending.wish) {
+        wishEl.textContent = data.ending.wish;
+        wishEl.setAttribute("data-typewriter", "");
+      }
+      if (signEl && data.ending.signature) {
+        signEl.textContent = data.ending.signature;
+      }
+    }
   }
 
   /* ---------------------------------------------------------
@@ -264,17 +326,17 @@
      --------------------------------------------------------- */
   function staggerReveals() {
     var groups = [
-      { sel: "#timeline", step: 110, addReveal: false },
-      { sel: "#memoryGrid", step: 90, addReveal: false },
-      { sel: ".letter__body", step: 150, addReveal: true },
-      { sel: ".prose", step: 130, addReveal: true }
+      { sel: "#timeline", step: 110 },
+      { sel: "#memoryGrid", step: 90 },
+      { sel: ".msg", step: 120 }
     ];
     groups.forEach(function (g) {
-      var host = document.querySelector(g.sel);
-      if (!host) return;
-      Array.prototype.forEach.call(host.children, function (child, i) {
-        if (g.addReveal && !child.classList.contains("reveal")) child.classList.add("reveal");
-        child.style.setProperty("--d", (i * g.step) + "ms");
+      var hosts = document.querySelectorAll(g.sel);
+      Array.prototype.forEach.call(hosts, function (host) {
+        Array.prototype.forEach.call(host.children, function (child, i) {
+          if (!child.classList.contains("reveal")) child.classList.add("reveal");
+          child.style.setProperty("--d", (i * g.step) + "ms");
+        });
       });
     });
   }
@@ -466,7 +528,7 @@
   function initOpenLetter() {
     var btn = document.getElementById("openLetter");
     var curtain = document.getElementById("curtain");
-    var story = document.getElementById("story");
+    var story = document.querySelector(".intro__message") || document.getElementById("story");
     if (!btn || !story) return;
 
     btn.addEventListener("click", function () {
@@ -536,6 +598,7 @@
      التشغيل
      --------------------------------------------------------- */
   function boot() {
+    renderMessages();
     buildTimeline();
     buildCards();
     staggerReveals();
