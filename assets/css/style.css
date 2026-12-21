@@ -343,8 +343,9 @@ main{position:relative;z-index:2}
   cursor:default;
   position:relative;
 }
-.slot--image{cursor:zoom-in}
-.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot--image{cursor:zoom-in;background:linear-gradient(160deg, rgba(16,26,52,.95), rgba(7,12,26,.95))}
+/* الصور والسكرين شوتس بتظهر كاملة من غير قص */
+.slot img{width:100%;height:100%;object-fit:contain;display:block}
 .slot--placeholder{
   border:1px dashed rgba(217,189,134,.32);
   background:
