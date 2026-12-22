@@ -1,0 +1,26 @@
+name: tidy
+on: push
+permissions:
+  contents: write
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fix
+        run: |
+          git config user.email actions@users.noreply.github.com
+          git config user.name tidy
+          cp "$(find assets -name 'chat-02*.jpg' -print -quit)" chat-02.jpg || true
+          find assets -name 'chat-0*.jpg' -delete || true
+          git mv -f style.css assets/css/style.css || true
+          git mv -f content.js assets/data/content.js || true
+          git mv -f main.js assets/js/main.js || true
+          git mv -f chat-01.jpg assets/img/chat-01.jpg || true
+          git mv -f chat-02.jpg assets/img/chat-02.jpg || true
+          git mv -f chat-03.jpg assets/img/chat-03.jpg || true
+          find assets -type d -empty -delete || true
+          git rm -qf .github/workflows/tidy.yml || true
+          git add -A
+          git commit -qm tidy || true
+          git push || true
