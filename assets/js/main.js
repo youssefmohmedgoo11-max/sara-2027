@@ -356,9 +356,22 @@
       var card = document.createElement("div");
       card.className = "t-card";
 
+      var isShot = !!item.shot && !!item.image;
+      if (isShot) card.className = "t-card t-card--shot";
+
       var media = document.createElement("div");
       media.className = "t-card__media";
-      media.appendChild(mediaSlot(item.image, item.title, "slot--4x3"));
+      var mediaEl = mediaSlot(
+        item.image,
+        item.title || (isShot ? "سكرين شوت من المحادثة" : ""),
+        isShot ? "slot--shot" : "slot--4x3",
+        { w: item.w, h: item.h }
+      );
+      if (isShot) {
+        var shotSlot = mediaEl.querySelector(".slot");
+        if (shotSlot) shotSlot.classList.add("slot--shot");
+      }
+      media.appendChild(mediaEl);
       card.appendChild(media);
 
       if (item.date) {
@@ -385,6 +398,8 @@
       wrap.appendChild(card);
       host.appendChild(wrap);
     });
+
+    collectGallery();
   }
 
   function buildCards() {
@@ -438,7 +453,7 @@
   /* قائمة صور المعرض (سكرين شوتس الألبوم) */
   function collectGallery() {
     galleryList = [];
-    var nodes = document.querySelectorAll("#memoryGrid .slot--image img");
+    var nodes = document.querySelectorAll("#timeline .slot--image img, #memoryGrid .slot--image img");
     Array.prototype.forEach.call(nodes, function (img) {
       galleryList.push({
         src: img.getAttribute("src"),

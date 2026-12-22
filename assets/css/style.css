@@ -595,6 +595,10 @@ main{position:relative;z-index:2}
 .m-card--shot .slot--4x5{aspect-ratio:auto}
 .m-card--shot .slot img{height:auto;object-fit:contain}
 
+/* سكرين شوتس الخط الزمني — الصورة كاملة بنسبتها الأصلية من غير قص */
+.t-card--shot .slot{aspect-ratio:auto;background:linear-gradient(160deg, #0d1730, #070c1a)}
+.t-card--shot .slot img{width:100%;height:auto;max-height:min(78vh, 760px);object-fit:contain}
+
 .m-card__media{margin-bottom:12px}
 .m-card__media .slot{
   border:1px solid rgba(51,44,34,.18);
