@@ -1,0 +1,20 @@
+name: upd
+on: push
+permissions:
+  contents: write
+jobs:
+  upd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move
+        run: |
+          git config user.email actions@users.noreply.github.com
+          git config user.name upd
+          git add -A
+          git mv -f "upd-index (2).html" index.html || true
+          git mv -f "upd-style (2).css" assets/css/style.css || true
+          git rm -qf .github/workflows/upd6.yml || true
+          git add -A
+          git commit -qm update || true
+          git push || true
