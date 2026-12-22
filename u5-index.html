@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a16">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<title>إلى سارة... | حكاية لسه جوايا</title>
+<meta name="description" content="حكاية لسه جوايا. هدية السنة الجديدة 2027.">
+
+<!-- خطوط عربية أنيقة (Amiri للعناوين + Tajawal للنص) — محفوظة داخل المشروع -->
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<!-- حبيبات فيلم خفيفة -->
+<div class="grain" aria-hidden="true"></div>
+
+<!-- مؤشر الفصل الحالي -->
+<div id="chapter" class="chapter" aria-hidden="true">
+  <span class="chapter__dot"></span>
+  <span id="chapterName" class="chapter__name">البداية</span>
+</div>
+
+<!-- شريط التقدم -->
+<div class="progress" aria-hidden="true"><span id="progressBar" class="progress__bar"></span></div>
+
+<!-- خلفية النجوم + الإضاءة الناعمة -->
+<canvas id="stars" class="stars" aria-hidden="true"></canvas>
+<div class="sky-glow" aria-hidden="true"></div>
+
+<!-- أزرار ثابتة -->
+<button id="musicToggle" class="music-btn" type="button" aria-pressed="false" aria-label="تشغيل الموسيقى">
+  <span class="music-btn__icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V6l10-2v12"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="16.5" cy="16" r="2.5"></circle>
+    </svg>
+  </span>
+  <span class="music-btn__label">موسيقى</span>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
+<p id="musicState" class="sr-only" aria-live="polite">الموسيقى متوقفة</p>
+<p id="musicHint" class="music-hint" hidden>الموسيقى هتشتغل بعد ما تضيف ملف theme.mp3</p>
+
+<button id="backBtn" class="back-btn" type="button" aria-label="العودة للقسم السابق">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+  <span>رجوع</span>
+</button>
+
+<main id="main">
+
+  <!-- ============ 1) البداية ============ -->
+  <section id="intro" class="section section--intro" data-section="1" data-chapter="البداية">
+    <div class="crescent" aria-hidden="true"></div>
+    <div class="intro__stage">
+      <div class="intro__inner">
+        <h1 class="display">إلى سارة...</h1>
+        <p class="subtitle">حكاية لسه جوايا 🤍</p>
+        <span class="hairline" aria-hidden="true"></span>
+        <button id="openLetter" class="btn btn--gold" type="button">
+          <span>افتحي رسالتي ♡</span>
+        </button>
+        <p class="scroll-cue" aria-hidden="true"><span></span></p>
+      </div>
+    </div>
+    <!-- رسالة البداية — النص في assets/data/messages.js -->
+    <div class="wrap wrap--narrow intro__message" data-message="intro"></div>
+  </section>
+
+  <!-- ============ 2) حكايتنا ============ -->
+  <section id="story" class="section" data-section="2" data-chapter="حكايتنا">
+    <div class="wrap">
+      <div class="message" data-message="story"></div>
+      <!-- الخط الزمني بيتولّد من assets/data/content.js -->
+      <div id="timeline" class="timeline" aria-label="خط زمني للذكريات"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3) تفاصيل صغيرة ============ -->
+  <section id="details" class="section section--alt" data-section="3" data-chapter="تفاصيل صغيرة">
+    <div class="wrap">
+      <div class="message" data-message="details"></div>
+    </div>
+  </section>
+
+  <!-- ============ 4) ذكريات من كلامنا ============ -->
+  <section id="memories" class="section" data-section="4" data-chapter="ذكريات من كلامنا">
+    <div class="wrap">
+      <!-- الصور بتتولّد من assets/data/content.js -->
+      <div class="album">
+        <h3 class="album__title">ذكريات من كلامنا</h3>
+        <div id="memoryGrid" class="cards" aria-label="ذكريات من كلامنا"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4) كلام كان نفسي أقوله ============ -->
+  <section id="heart" class="section" data-section="5" data-chapter="كلام من القلب">
+    <div class="wrap wrap--narrow">
+      <article class="letter reveal">
+        <p class="letter__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19.6s-7.3-4.5-7.3-9.2a4 4 0 0 1 7.3-2.4 4 4 0 0 1 7.3 2.4c0 4.7-7.3 9.2-7.3 9.2z"></path>
+          </svg>
+        </p>
+        <div class="message message--letter" data-message="heart" data-variant="letter"></div>
+        <span class="letter__sign">Jo</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 5) لو جت فرصة تانية ============ -->
+  <section id="chance" class="section section--alt" data-section="6" data-chapter="فرصة تانية">
+    <div class="wrap wrap--narrow">
+      <div class="message" data-message="chance"></div>
+    </div>
+  </section>
+
+  <!-- ============ 6) سنة جديدة ============ -->
+  <section id="newyear" class="section" data-section="7" data-chapter="سنة جديدة">
+    <div class="wrap wrap--narrow">
+      <div class="greeting">
+        <div class="message message--greeting" data-message="newyear" data-variant="greeting"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7) النهاية ============ -->
+  <section id="ending" class="section section--ending" data-section="8" data-chapter="النهاية">
+    <div class="horizon" aria-hidden="true"></div>
+    <div class="wrap wrap--narrow ending__inner">
+      <div class="message message--ending" data-message="ending" data-variant="ending"></div>
+      <p class="ending__wish" data-msg-wish></p>
+      <p class="signature" data-msg-sign></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>إلى سارة · 2027</p>
+</footer>
+
+<!-- عارض الصور بالحجم الكامل -->
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة" hidden>
+  <button id="lightboxClose" class="lightbox__close" type="button" aria-label="إغلاق">×</button>
+  <button id="lightboxPrev" class="lightbox__nav lightbox__nav--prev" type="button" aria-label="الصورة السابقة">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+  </button>
+  <button id="lightboxNext" class="lightbox__nav lightbox__nav--next" type="button" aria-label="الصورة التالية">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+  </button>
+  <img id="lightboxImg" class="lightbox__img" src="" alt="">
+  <p id="lightboxCount" class="lightbox__count" aria-live="polite"></p>
+</div>
+
+<!-- ستارة الانتقال السينمائي -->
+<div id="curtain" class="curtain" aria-hidden="true"></div>
+
+<!-- ملفات المشروع -->
+<script src="assets/data/messages.js" defer></script>
+<script src="assets/data/content.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
