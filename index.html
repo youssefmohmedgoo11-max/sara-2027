@@ -89,6 +89,7 @@
       <div class="message" data-message="details"></div>
       <!-- البطاقات بتتولّد من assets/data/content.js -->
       <div class="album">
+        <h3 class="album__title">كلام يمكن نسيته الأيام، بس أنا لسه فاكره</h3>
         <div id="memoryGrid" class="cards" aria-label="ألبوم الذكريات"></div>
       </div>
     </div>
@@ -144,7 +145,14 @@
 <!-- عارض الصور بالحجم الكامل -->
 <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة" hidden>
   <button id="lightboxClose" class="lightbox__close" type="button" aria-label="إغلاق">×</button>
+  <button id="lightboxPrev" class="lightbox__nav lightbox__nav--prev" type="button" aria-label="الصورة السابقة">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+  </button>
+  <button id="lightboxNext" class="lightbox__nav lightbox__nav--next" type="button" aria-label="الصورة التالية">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+  </button>
   <img id="lightboxImg" class="lightbox__img" src="" alt="">
+  <p id="lightboxCount" class="lightbox__count" aria-live="polite"></p>
 </div>
 
 <!-- ستارة الانتقال السينمائي -->
