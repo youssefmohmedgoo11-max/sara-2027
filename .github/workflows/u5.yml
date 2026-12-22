@@ -1,0 +1,24 @@
+name: upd
+on: push
+permissions:
+  contents: write
+jobs:
+  upd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move
+        run: |
+          git config user.email actions@users.noreply.github.com
+          git config user.name upd
+          git add -A
+          git mv -f u5-index.html index.html || true
+          git mv -f u5-style.css assets/css/style.css || true
+          git mv -f u5-main.js assets/js/main.js || true
+          git mv -f u5-messages.js assets/data/messages.js || true
+          git mv -f u5-fonts.css assets/fonts/fonts.css || true
+          git mv -f u5-gv.woff2 assets/fonts/great-vibes.woff2 || true
+          git rm -qf .github/workflows/u5.yml || true
+          git add -A
+          git commit -qm update || true
+          git push || true
