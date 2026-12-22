@@ -599,6 +599,10 @@ main{position:relative;z-index:2}
 .t-card--shot .slot{aspect-ratio:auto;background:linear-gradient(160deg, #0d1730, #070c1a)}
 .t-card--shot .slot img{width:100%;height:auto;max-height:min(78vh, 760px);object-fit:contain}
 
+/* مفيش أي إطار أو فراغ لما ميبقاش فيه صورة */
+.timeline:empty{display:none}
+.t-card__media:empty,.m-card__media:empty{display:none}
+
 .m-card__media{margin-bottom:12px}
 .m-card__media .slot{
   border:1px solid rgba(51,44,34,.18);

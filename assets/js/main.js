@@ -276,10 +276,13 @@
      4) بناء الخط الزمني وبطاقات الذكريات
      --------------------------------------------------------- */
   function mediaSlot(src, alt, extraClass, dims) {
+    /* مفيش صورة؟ مفيش إطار ولا مكان فاضي — العنصر بيتشال خالص */
+    if (!src) return null;
+
     var wrap = document.createElement("div");
     wrap.className = "slot__wrap " + (extraClass || "");
 
-    if (src) {
+    {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "slot slot--image " + (extraClass || "");
@@ -294,32 +297,19 @@
         img.setAttribute("height", dims.h);
       }
       img.addEventListener("error", function () {
-        btn.parentNode.replaceChild(placeholderSlot(extraClass), btn);
+        /* لو الصورة مش موجودة، نشيل البطاقة كلها بدل ما نسيب مربع فاضي */
+        var card = btn.closest(".m-card, .t-card, .t-item");
+        var target = card || btn.parentNode;
+        if (target && target.parentNode) target.parentNode.removeChild(target);
       });
       btn.appendChild(img);
       wrap.appendChild(btn);
       return wrap;
     }
 
-    wrap.appendChild(placeholderSlot(extraClass));
     return wrap;
   }
 
-  function placeholderSlot(extraClass) {
-    var ph = document.createElement("div");
-    ph.className = "slot slot--placeholder " + (extraClass || "");
-    ph.setAttribute("aria-hidden", "true");
-    ph.innerHTML =
-      '<span class="slot__icon" aria-hidden="true">' +
-        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">' +
-          '<rect x="3" y="4.5" width="18" height="15" rx="2"></rect>' +
-          '<circle cx="8.5" cy="10" r="1.6"></circle>' +
-          '<path d="M21 16l-5.2-4.6L5 19.5"></path>' +
-        '</svg>' +
-      '</span>' +
-      '<span class="slot__label">مكان صورة</span>';
-    return ph;
-  }
 
 
   /* ---------------------------------------------------------
@@ -359,20 +349,22 @@
       var isShot = !!item.shot && !!item.image;
       if (isShot) card.className = "t-card t-card--shot";
 
-      var media = document.createElement("div");
-      media.className = "t-card__media";
       var mediaEl = mediaSlot(
         item.image,
         item.title || (isShot ? "سكرين شوت من المحادثة" : ""),
         isShot ? "slot--shot" : "slot--4x3",
         { w: item.w, h: item.h }
       );
-      if (isShot) {
-        var shotSlot = mediaEl.querySelector(".slot");
-        if (shotSlot) shotSlot.classList.add("slot--shot");
+      if (mediaEl) {
+        if (isShot) {
+          var shotSlot = mediaEl.querySelector(".slot");
+          if (shotSlot) shotSlot.classList.add("slot--shot");
+        }
+        var media = document.createElement("div");
+        media.className = "t-card__media";
+        media.appendChild(mediaEl);
+        card.appendChild(media);
       }
-      media.appendChild(mediaEl);
-      card.appendChild(media);
 
       if (item.date) {
         var date = document.createElement("span");
@@ -414,16 +406,18 @@
       var card = document.createElement("article");
       card.className = "m-card reveal" + (shot ? " m-card--shot" : "");
 
-      var media = document.createElement("div");
-      media.className = "m-card__media";
       var alt = item.alt || item.title || (shot ? "سكرين شوت من المحادثة" : "");
       var slotWrap = mediaSlot(item.image, alt, "slot--4x5", { w: item.w, h: item.h });
-      if (shot) {
-        var slotEl = slotWrap.querySelector(".slot");
-        if (slotEl) slotEl.classList.add("slot--shot");
+      if (slotWrap) {
+        if (shot) {
+          var slotEl = slotWrap.querySelector(".slot");
+          if (slotEl) slotEl.classList.add("slot--shot");
+        }
+        var media = document.createElement("div");
+        media.className = "m-card__media";
+        media.appendChild(slotWrap);
+        card.appendChild(media);
       }
-      media.appendChild(slotWrap);
-      card.appendChild(media);
 
       if (item.title) {
         var title = document.createElement("h3");
