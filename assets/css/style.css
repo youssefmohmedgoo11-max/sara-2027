@@ -222,7 +222,8 @@ main{position:relative;z-index:2}
   display:grid;
   place-items:center;
   text-align:center;
-  padding:clamp(78px, 14vh, 150px) var(--pad-x);
+  /* مساحة أكبر تحت عشان العنوان يطلع لفوق شوية والتكوين يبقى متوازن */
+  padding:clamp(64px, 11vh, 120px) var(--pad-x) clamp(118px, 18vh, 190px);
 }
 .intro__stage::before{
   content:"";
