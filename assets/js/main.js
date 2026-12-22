@@ -213,9 +213,10 @@
 
       var body = document.createElement("div");
       body.className = "msg";
-      (m.paragraphs || []).forEach(function (text) {
+      (m.paragraphs || []).forEach(function (para) {
+        var text = typeof para === "string" ? para : (para && para.text) || "";
         var p = document.createElement("p");
-        p.className = "msg__p reveal";
+        p.className = "msg__p reveal" + (para && para.gold ? " msg__p--gold" : "");
         p.textContent = text;
         body.appendChild(p);
       });
