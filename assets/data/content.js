@@ -56,11 +56,17 @@ window.SITE_CONTENT = {
   /* ---------- الصفحة الثالثة: تفاصيل صغيرة ---------- */
   /* كل بطاقة = تفصيلة واحدة. نفس الخانات: title / text / image */
   memories: [
-    { title: "تفصيلة أولى",  text: "لسه فاضية.. مستنية صورتها وسطرها.", image: "", placeholder: true },
-    { title: "تفصيلة تانية", text: "لسه فاضية.. مستنية صورتها وسطرها.", image: "", placeholder: true },
-    { title: "تفصيلة تالتة", text: "لسه فاضية.. مستنية صورتها وسطرها.", image: "", placeholder: true },
-    { title: "تفصيلة رابعة", text: "لسه فاضية.. مستنية صورتها وسطرها.", image: "", placeholder: true },
-    { title: "تفصيلة خامسة", text: "لسه فاضية.. مستنية صورتها وسطرها.", image: "", placeholder: true },
-    { title: "تفصيلة سادسة", text: "لسه فاضية.. مستنية صورتها وسطرها.", image: "", placeholder: true }
+    /* أول تلات بطاقات = سكرين شوتس حقيقية من المحادثة (بالترتيب الزمني).
+       الصورة بتظهر كاملة زي ما هي، من غير قص.
+       عشان تضيف صورة: حطّها في assets/img/ واكتب اسمها في image،
+       وخلّي shot: true عشان تاخد إطار السكرين شوت وتدخل في المعرض. */
+    { title: "", text: "", image: "assets/img/chat-01.jpg", shot: true, w: 1080, h: 1684 },
+    { title: "", text: "", image: "assets/img/chat-02.jpg", shot: true, w: 1080, h: 1826 },
+    { title: "", text: "", image: "assets/img/chat-03.jpg", shot: true, w: 1080, h: 1839 },
+
+    /* أماكن لسه فاضية لحد ما صور تانية تتضاف */
+    { title: "", text: "لسه فاضية.. مستنية صورتها.", image: "", placeholder: true },
+    { title: "", text: "لسه فاضية.. مستنية صورتها.", image: "", placeholder: true },
+    { title: "", text: "لسه فاضية.. مستنية صورتها.", image: "", placeholder: true }
   ]
 };

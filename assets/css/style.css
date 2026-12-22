@@ -522,6 +522,30 @@ main{position:relative;z-index:2}
   background:radial-gradient(70% 40% at 50% 0%, rgba(255,240,214,.06), transparent 70%);
 }
 
+/* عنوان المعرض */
+.album__title{
+  position:relative;
+  z-index:1;
+  margin:0 0 clamp(24px, 5vw, 36px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(10px, 3vw, 18px);
+  text-align:center;
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:clamp(1.05rem, 4.4vw, 1.4rem);
+  line-height:1.7;
+  color:var(--gold);
+}
+.album__title::before,
+.album__title::after{
+  content:"";
+  flex:0 1 58px;
+  height:1px;
+  background:linear-gradient(90deg, transparent, var(--gold-line), transparent);
+}
+
 .cards{
   display:grid;
   gap:clamp(20px, 5vw, 34px);
@@ -564,6 +588,12 @@ main{position:relative;z-index:2}
   box-shadow:0 2px 6px rgba(0,0,0,.18);
   pointer-events:none;
 }
+
+.m-card--shot{padding-bottom:clamp(10px, 3vw, 14px)}
+.m-card--shot .m-card__media{margin-bottom:0}
+.m-card--shot .slot,
+.m-card--shot .slot--4x5{aspect-ratio:auto}
+.m-card--shot .slot img{height:auto;object-fit:contain}
 
 .m-card__media{margin-bottom:12px}
 .m-card__media .slot{
@@ -929,6 +959,43 @@ main{position:relative;z-index:2}
   max-height:86vh;
   border-radius:2px;
   box-shadow:0 40px 110px rgba(0,0,0,.7);
+  transition:opacity .28s var(--ease), transform .28s var(--ease);
+}
+.lightbox__img.is-swapping{opacity:0;transform:scale(.992)}
+
+.lightbox__nav{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:1px solid rgba(226,199,143,.3);
+  background:rgba(6,10,22,.82);
+  color:var(--warm);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .3s var(--ease), background .3s var(--ease);
+}
+.lightbox__nav:hover{border-color:rgba(226,199,143,.65);background:rgba(12,19,38,.9)}
+.lightbox__nav--prev{left:clamp(8px, 2vw, 20px)}
+.lightbox__nav--next{right:clamp(8px, 2vw, 20px)}
+.lightbox__nav[hidden]{display:none}
+
+.lightbox__count{
+  position:absolute;
+  direction:ltr;
+  unicode-bidi:isolate;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  left:50%;
+  transform:translateX(-50%);
+  margin:0;
+  font-size:.74rem;
+  letter-spacing:.14em;
+  color:var(--warm-65);
 }
 .lightbox__close{
   position:absolute;
@@ -995,6 +1062,11 @@ main{position:relative;z-index:2}
 }
 
 /* ---------- تقليل الحركة ---------- */
+@media (max-width:599px){
+  .lightbox__nav{width:40px;height:40px}
+  .lightbox__img{max-height:80vh}
+}
+
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{

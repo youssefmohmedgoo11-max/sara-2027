@@ -275,7 +275,7 @@
   /* ---------------------------------------------------------
      4) بناء الخط الزمني وبطاقات الذكريات
      --------------------------------------------------------- */
-  function mediaSlot(src, alt, extraClass) {
+  function mediaSlot(src, alt, extraClass, dims) {
     var wrap = document.createElement("div");
     wrap.className = "slot__wrap " + (extraClass || "");
 
@@ -289,13 +289,14 @@
       img.alt = alt || "";
       img.loading = "lazy";
       img.decoding = "async";
+      if (dims && dims.w && dims.h) {
+        img.setAttribute("width", dims.w);
+        img.setAttribute("height", dims.h);
+      }
       img.addEventListener("error", function () {
         btn.parentNode.replaceChild(placeholderSlot(extraClass), btn);
       });
       btn.appendChild(img);
-      btn.addEventListener("click", function () {
-        openLightbox(src, alt || "");
-      });
       wrap.appendChild(btn);
       return wrap;
     }
@@ -394,12 +395,19 @@
 
     items.forEach(function (item) {
       if (!item) return;
+      var shot = !!item.shot && !!item.image;
       var card = document.createElement("article");
-      card.className = "m-card reveal";
+      card.className = "m-card reveal" + (shot ? " m-card--shot" : "");
 
       var media = document.createElement("div");
       media.className = "m-card__media";
-      media.appendChild(mediaSlot(item.image, item.title, "slot--4x5"));
+      var alt = item.alt || item.title || (shot ? "سكرين شوت من المحادثة" : "");
+      var slotWrap = mediaSlot(item.image, alt, "slot--4x5", { w: item.w, h: item.h });
+      if (shot) {
+        var slotEl = slotWrap.querySelector(".slot");
+        if (slotEl) slotEl.classList.add("slot--shot");
+      }
+      media.appendChild(slotWrap);
       card.appendChild(media);
 
       if (item.title) {
@@ -417,20 +425,70 @@
 
       host.appendChild(card);
     });
+
+    collectGallery();
   }
 
   /* ---------------------------------------------------------
      5) عارض الصور
      --------------------------------------------------------- */
   var lightbox = null, lightboxImg = null, lastFocus = null;
+  var galleryList = [], galleryIndex = 0;
 
-  function openLightbox(src, alt) {
+  /* قائمة صور المعرض (سكرين شوتس الألبوم) */
+  function collectGallery() {
+    galleryList = [];
+    var nodes = document.querySelectorAll("#memoryGrid .slot--image img");
+    Array.prototype.forEach.call(nodes, function (img) {
+      galleryList.push({
+        src: img.getAttribute("src"),
+        alt: img.getAttribute("alt") || ""
+      });
+    });
+  }
+
+  function paintLightbox() {
+    if (!lightboxImg) return;
+    var item = galleryList[galleryIndex];
+    if (!item) return;
+
+    var count = document.getElementById("lightboxCount");
+    var prev = document.getElementById("lightboxPrev");
+    var next = document.getElementById("lightboxNext");
+    var many = galleryList.length > 1;
+
+    if (count) count.textContent = many ? (galleryIndex + 1) + " / " + galleryList.length : "";
+    if (prev) prev.hidden = !many;
+    if (next) next.hidden = !many;
+
+    lightboxImg.classList.add("is-swapping");
+    var pre = new Image();
+    function show() {
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.alt;
+      window.requestAnimationFrame(function () {
+        lightboxImg.classList.remove("is-swapping");
+      });
+    }
+    pre.onload = show;
+    pre.onerror = show;
+    pre.src = item.src;
+  }
+
+  function stepLightbox(delta) {
+    if (galleryList.length < 2) return;
+    galleryIndex = (galleryIndex + delta + galleryList.length) % galleryList.length;
+    paintLightbox();
+  }
+
+  function openLightbox(list, index) {
     if (!lightbox || !lightboxImg) return;
     lastFocus = document.activeElement;
-    lightboxImg.src = src;
-    lightboxImg.alt = alt || "";
+    galleryList = (list && list.length) ? list.slice() : [];
+    galleryIndex = Math.max(0, Math.min(index || 0, galleryList.length - 1));
     lightbox.hidden = false;
     document.body.style.overflow = "hidden";
+    paintLightbox();
     var close = document.getElementById("lightboxClose");
     if (close) close.focus();
   }
@@ -439,6 +497,7 @@
     if (!lightbox || lightbox.hidden) return;
     lightbox.hidden = true;
     lightboxImg.src = "";
+    lightboxImg.classList.remove("is-swapping");
     document.body.style.overflow = "";
     if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
   }
@@ -449,14 +508,52 @@
     if (!lightbox || !lightboxImg) return;
 
     var closeBtn = document.getElementById("lightboxClose");
+    var prevBtn = document.getElementById("lightboxPrev");
+    var nextBtn = document.getElementById("lightboxNext");
     if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
+    if (prevBtn) prevBtn.addEventListener("click", function () { stepLightbox(-1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { stepLightbox(1); });
 
     lightbox.addEventListener("click", function (e) {
       if (e.target === lightbox) closeLightbox();
     });
 
     document.addEventListener("keydown", function (e) {
+      if (!lightbox || lightbox.hidden) return;
       if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") stepLightbox(1);
+      else if (e.key === "ArrowRight") stepLightbox(-1);
+    });
+
+    /* سحب بالإصبع */
+    var touchX = null;
+    lightbox.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) return;
+      touchX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener("touchend", function (e) {
+      if (touchX === null) return;
+      var dx = (e.changedTouches[0].clientX - touchX);
+      touchX = null;
+      if (Math.abs(dx) < 45) return;
+      stepLightbox(dx > 0 ? -1 : 1);
+    }, { passive: true });
+
+    /* فتح الصور بالضغط (تفويض الأحداث) */
+    document.addEventListener("click", function (e) {
+      var target = e.target;
+      if (!target || typeof target.closest !== "function") return;
+      var btn = target.closest(".slot--image");
+      if (!btn) return;
+      var img = btn.querySelector("img");
+      if (!img) return;
+      var src = img.getAttribute("src");
+      var idx = -1;
+      for (var i = 0; i < galleryList.length; i++) {
+        if (galleryList[i].src === src) { idx = i; break; }
+      }
+      if (idx >= 0) openLightbox(galleryList, idx);
+      else openLightbox([{ src: src, alt: img.getAttribute("alt") || "" }], 0);
     });
   }
 
