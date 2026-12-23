@@ -16,9 +16,9 @@ window.SITE_CONTENT = {
 
   /* ---------- إعدادات عامة ---------- */
   settings: {
-    /* ملف الموسيقى: حطّ الملف باسم theme.mp3 داخل assets/music/
-       (ogg أو m4a ممكن كمان — غيّر الاسم هنا لو غيّرت الامتداد) */
-    musicFile: "assets/music/theme.mp3",
+    /* ملف الموسيقى: assets/music/theme.m4a (mp3 أو ogg برضه شغالين —
+       غيّر الاسم هنا لو غيّرت الامتداد) */
+    musicFile: "assets/music/theme.m4a",
     musicTitle: "موسيقى هادئة"
   },
 
