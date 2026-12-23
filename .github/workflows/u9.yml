@@ -1,0 +1,20 @@
+name: upd
+on: push
+permissions:
+  contents: write
+jobs:
+  upd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move
+        run: |
+          git config user.email actions@users.noreply.github.com
+          git config user.name upd
+          git add -A
+          git mv -f u9-content.js assets/data/content.js || true
+          git mv -f u9-main.js assets/js/main.js || true
+          git rm -qf .github/workflows/u9.yml || true
+          git add -A
+          git commit -qm update || true
+          git push || true
