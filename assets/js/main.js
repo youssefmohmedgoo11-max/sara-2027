@@ -585,11 +585,18 @@
      بعد كده أي إيقاف/تشغيل بيكمل من نفس النقطة، ومفيش أي رجوع للصفر. */
   function seekToStart(audio) {
     var from = musicStartPoint();
-    function apply() {
+    function apply(tries) {
+      tries = tries || 0;
       try {
         if (!isFinite(audio.duration) || audio.duration > from) audio.currentTime = from;
-      } catch (err) { /* مش مشكلة — هيكمل من الأول لو المتصفح رفض */ }
-      if (audio.muted) audio.muted = false;
+      } catch (err) { /* نحاول تاني تحت */ }
+
+      /* بنفتح الصوت بس لما نتأكد إننا فعلاً عند نقطة البداية */
+      if (audio.currentTime >= from - 0.5) {
+        if (audio.muted) audio.muted = false;
+        return;
+      }
+      if (tries < 20) window.setTimeout(function () { apply(tries + 1); }, 60);
     }
     if (audio.readyState >= 1) {
       apply();
@@ -603,7 +610,7 @@
     });
     audio.addEventListener("playing", function guard() {
       audio.removeEventListener("playing", guard);
-      if (audio.currentTime < from - 0.6) apply();
+      if (audio.currentTime < from - 0.6) apply(0);
     });
   }
 
