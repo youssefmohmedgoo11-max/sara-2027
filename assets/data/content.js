@@ -19,6 +19,8 @@ window.SITE_CONTENT = {
     /* ملف الموسيقى: assets/music/theme.m4a (mp3 أو ogg برضه شغالين —
        غيّر الاسم هنا لو غيّرت الامتداد) */
     musicFile: "assets/music/theme.m4a",
+    /* الأغنية بتبدأ من الثانية كام (بنخطّي أول 28 ثانية) */
+    musicStartAt: 28,
     musicTitle: "موسيقى هادئة"
   },
 

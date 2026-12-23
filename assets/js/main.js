@@ -574,6 +574,38 @@
      لما نتنقل بين الأقسام أو نفتح صورة — فالأغنية مش بتتقطع ولا بترجع من الأول. */
   var siteAudio = null;
   var musicBroken = false;
+  var musicStarted = false;
+
+  function musicStartPoint() {
+    var v = settings && settings.musicStartAt;
+    return (typeof v === "number" && v > 0) ? v : 28;
+  }
+
+  /* أول تشغيل بس: بنقفز لبداية الجزء المطلوب قبل ما الصوت يطلع.
+     بعد كده أي إيقاف/تشغيل بيكمل من نفس النقطة، ومفيش أي رجوع للصفر. */
+  function seekToStart(audio) {
+    var from = musicStartPoint();
+    function apply() {
+      try {
+        if (!isFinite(audio.duration) || audio.duration > from) audio.currentTime = from;
+      } catch (err) { /* مش مشكلة — هيكمل من الأول لو المتصفح رفض */ }
+      if (audio.muted) audio.muted = false;
+    }
+    if (audio.readyState >= 1) {
+      apply();
+      return;
+    }
+    /* لو الميتاداتا لسه مجتش: نكتم الصوت لحظيًا لحد ما نقفز، عشان ميتسمعش أول الأغنية */
+    audio.muted = true;
+    audio.addEventListener("loadedmetadata", function once() {
+      audio.removeEventListener("loadedmetadata", once);
+      apply();
+    });
+    audio.addEventListener("playing", function guard() {
+      audio.removeEventListener("playing", guard);
+      if (audio.currentTime < from - 0.6) apply();
+    });
+  }
 
   function startSiteMusic() {
     var audio = siteAudio || document.getElementById("siteAudio");
@@ -581,9 +613,13 @@
     if (!audio.paused) return; /* شغالة خلاص — مش بنعيدها من الأول */
 
     if (!audio.getAttribute("src")) {
-      audio.setAttribute("src", settings.musicFile || "assets/music/theme.mp3");
+      audio.setAttribute("src", settings.musicFile || "assets/music/theme.m4a");
     }
-    audio.loop = true;
+
+    if (!musicStarted) {
+      musicStarted = true;
+      seekToStart(audio);
+    }
 
     var p;
     try { p = audio.play(); } catch (err) { return; }
@@ -601,8 +637,18 @@
     siteAudio = document.getElementById("siteAudio");
     if (!btn || !siteAudio) return;
 
-    siteAudio.loop = true;
-    siteAudio.preload = "none";
+    /* بنحمّل الميتاداتا بس (مش بنشغل حاجة) عشان نقطة البداية تبقى جاهزة فورًا */
+    siteAudio.loop = false;
+    siteAudio.preload = "metadata";
+    if (!siteAudio.getAttribute("src")) {
+      siteAudio.setAttribute("src", settings.musicFile || "assets/music/theme.m4a");
+    }
+    siteAudio.addEventListener("ended", function () {
+      /* خلصت؟ ترجع تكمل من نفس نقطة البداية، مش من أول الأغنية */
+      try { siteAudio.currentTime = musicStartPoint(); } catch (err) {}
+      var pr = siteAudio.play();
+      if (pr && typeof pr.then === "function") pr.catch(function () {});
+    });
 
     function paint(playing) {
       btn.setAttribute("aria-pressed", playing ? "true" : "false");
