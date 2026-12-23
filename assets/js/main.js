@@ -570,62 +570,63 @@
   /* ---------------------------------------------------------
      6) الموسيقى (بدون تشغيل تلقائي)
      --------------------------------------------------------- */
+  /* عنصر الموسيقى واحد على مستوى الموقع كله، بيتعمل مرة واحدة ومش بيتلمس
+     لما نتنقل بين الأقسام أو نفتح صورة — فالأغنية مش بتتقطع ولا بترجع من الأول. */
+  var siteAudio = null;
+  var musicBroken = false;
+
+  function startSiteMusic() {
+    var audio = siteAudio || document.getElementById("siteAudio");
+    if (!audio || musicBroken) return;
+    if (!audio.paused) return; /* شغالة خلاص — مش بنعيدها من الأول */
+
+    if (!audio.getAttribute("src")) {
+      audio.setAttribute("src", settings.musicFile || "assets/music/theme.mp3");
+    }
+    audio.loop = true;
+
+    var p;
+    try { p = audio.play(); } catch (err) { return; }
+    if (p && typeof p.then === "function") {
+      p.catch(function () { /* المتصفح رفض التشغيل أو الملف لسه مش موجود */ });
+    }
+  }
+
   function initMusic() {
     var btn = document.getElementById("musicToggle");
     var hint = document.getElementById("musicHint");
-    if (!btn) return;
-
-    var label = btn.querySelector(".music-btn__label");
     var state = document.getElementById("musicState");
-    var audio = new Audio();
-    audio.preload = "none";
-    audio.loop = true;
-    audio.src = settings.musicFile || "assets/music/theme.mp3";
-    var broken = false;
+    var label = btn ? btn.querySelector(".music-btn__label") : null;
 
-    function showHint() {
+    siteAudio = document.getElementById("siteAudio");
+    if (!btn || !siteAudio) return;
+
+    siteAudio.loop = true;
+    siteAudio.preload = "none";
+
+    function paint(playing) {
+      btn.setAttribute("aria-pressed", playing ? "true" : "false");
+      btn.setAttribute("aria-label", playing ? "إيقاف الموسيقى" : "تشغيل الموسيقى");
+      if (label) label.textContent = playing ? "إيقاف" : "موسيقى";
+      if (state) state.textContent = playing ? "الموسيقى شغالة" : "الموسيقى متوقفة";
+      if (playing && hint) hint.hidden = true;
+    }
+
+    function fail() {
+      musicBroken = true;
       if (hint) hint.hidden = false;
+      if (state) state.textContent = "الموسيقى مش متاحة دلوقتي";
+      paint(false);
     }
 
-    function setState(text) {
-      if (state) state.textContent = text;
-    }
-
-    audio.addEventListener("error", function () {
-      broken = true;
-      showHint();
-      setState("الموسيقى مش متاحة لحد ما يتم إضافة ملف theme.mp3");
-    });
+    siteAudio.addEventListener("play", function () { paint(true); });
+    siteAudio.addEventListener("playing", function () { paint(true); });
+    siteAudio.addEventListener("pause", function () { paint(false); });
+    siteAudio.addEventListener("error", fail);
 
     btn.addEventListener("click", function () {
-      if (!audio.paused) {
-        audio.pause();
-        btn.setAttribute("aria-pressed", "false");
-        btn.setAttribute("aria-label", "تشغيل الموسيقى");
-        if (label) label.textContent = "موسيقى";
-        setState("الموسيقى متوقفة");
-        return;
-      }
-      var promise = audio.play();
-      if (promise && typeof promise.then === "function") {
-        promise.then(function () {
-          btn.setAttribute("aria-pressed", "true");
-          btn.setAttribute("aria-label", "إيقاف الموسيقى");
-          if (label) label.textContent = "إيقاف";
-          if (hint) hint.hidden = true;
-          setState("الموسيقى شغالة");
-        }).catch(function () {
-          broken = true;
-          showHint();
-        });
-      }
-    });
-
-    audio.addEventListener("pause", function () {
-      btn.setAttribute("aria-pressed", "false");
-      btn.setAttribute("aria-label", "تشغيل الموسيقى");
-      if (label) label.textContent = "موسيقى";
-      if (!broken) setState("الموسيقى متوقفة");
+      if (!siteAudio.paused) { siteAudio.pause(); return; }
+      startSiteMusic();
     });
   }
 
@@ -639,6 +640,9 @@
     if (!btn || !story) return;
 
     btn.addEventListener("click", function () {
+      /* الموسيقى بتبدأ من نفس الضغطة دي (عشان قواعد المتصفح على الموبايل) */
+      startSiteMusic();
+
       if (!curtain || reduceMotion) {
         story.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
         return;
